@@ -37,3 +37,21 @@ export function joinTeamApi(data: { teamId: number; password?: string }) {
     data,
   })
 }
+
+/**
+ * 更新队伍
+ */
+export function updateTeamApi(data: {
+  teamId: number
+  teamName: string
+  teamDescription: string
+  teamMaxNum: number
+  teamExpireTime: string
+  teamPassword?: string
+}) {
+  return request({
+    url: '/team/update',
+    method: 'post',
+    data,
+  })
+}

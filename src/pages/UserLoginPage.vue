@@ -29,14 +29,19 @@
 
 <script lang="ts" setup>
 import { userLoginApi } from '@/apis/user'
+import type { UserType } from '@/models/user'
 import router from '@/router'
+import { useUserStore } from '@/stores/user'
 import { showFailToast, showSuccessToast } from 'vant'
 import { ref } from 'vue'
 const userAccount = ref('')
 const userPassword = ref('')
+const userStore = useUserStore()
 const onSubmit = async () => {
   const res = await userLoginApi(userAccount.value, userPassword.value)
   if (res.data.code === 0 && res.data.data) {
+    const userInfo: UserType = res.data.data
+    userStore.setCurrentUser(userInfo)
     showSuccessToast('登录成功')
     router.push('/')
   } else {

@@ -6,11 +6,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import './assets/common.css'
 import router from './router'
+
 const app = createApp(App)
+const pinia = createPinia()
 
-app.use(createPinia())
+app.use(pinia)
 app.use(router)
-
-// app.use(Button)
 app.use(Vant)
 app.mount('#app')

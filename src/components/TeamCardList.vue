@@ -23,6 +23,15 @@
         <van-button type="primary" size="small" plain @click="handleJoinClick(team)">
           加入队伍
         </van-button>
+        <van-button
+          v-if="currentUser && team.userId === currentUser.id"
+          type="success"
+          size="small"
+          plain
+          @click="handleUpdateClick(team)"
+        >
+          更新队伍
+        </van-button>
       </template>
     </van-card>
     <!-- 密码弹出层 -->
@@ -48,11 +57,16 @@
 <script lang="ts" setup>
 import { joinTeamApi } from '@/apis/team'
 import { TeamStatus } from '@/constants/team'
+import { useUserStore } from '@/stores/user'
 import dayjs from 'dayjs'
 import { showFailToast, showSuccessToast } from 'vant'
 import { defineProps, ref } from 'vue'
 import momo from '../assets/OIP-C.jpg'
-import { TeamType } from '../models/team'
+import type { TeamType } from '../models/team'
+import type { UserType } from '../models/user'
+
+const userStore = useUserStore()
+const currentUser: UserType | null = userStore.getCurrentUser()
 
 // 接收父组件传递的队伍列表
 const props = defineProps({
@@ -110,6 +124,13 @@ const doJoinTeam = async (teamId: number, password?: string) => {
   } else {
     showFailToast(res.data.description)
   }
+}
+
+/**
+ * 处理更新队伍点击事件
+ */
+const handleUpdateClick = (team: TeamType) => {
+  console.log(team)
 }
 
 /**
