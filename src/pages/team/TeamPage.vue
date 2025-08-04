@@ -12,10 +12,10 @@
 
 <script lang="ts" setup>
 import { getTeamListApi } from '@/apis/team'
-import router from '@/router'
 import { showFailToast } from 'vant'
 import { onMounted, ref } from 'vue'
-import TeamCardList from '../components/TeamCardList.vue'
+import TeamCardList from '../../components/TeamCardList.vue'
+import router from '../../router'
 const toAddTeam = () => {
   router.push('/team/add')
 }
@@ -27,7 +27,6 @@ const searchText = ref('')
  */
 const listTeam = async (val = '') => {
   const res = await getTeamListApi({ pageNum: 1, searchText: val })
-  console.log('队伍列表', res)
   if (res.data.code === 0) {
     teamList.value = res.data.data
   } else {

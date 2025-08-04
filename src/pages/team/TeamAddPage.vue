@@ -4,7 +4,7 @@
       <van-cell-group inset>
         <van-field
           v-model="addTeamData.name"
-          name="队伍名"
+          name="name"
           label="队伍名"
           placeholder="请输入队伍名"
           :rules="[{ required: true, message: '请输入队伍名' }]"
@@ -111,7 +111,7 @@ const onSubmit = async () => {
     status: Number(addTeamData.value.status),
   }
   const res = await addTeamApi(postData)
-  if (res.data.code === 200 && res.data.data) {
+  if (res.data.code === 0 && res.data.data) {
     showSuccessToast('创建成功')
     router.push('/team')
   } else {

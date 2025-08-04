@@ -15,8 +15,8 @@
       </template>
       <template #bottom>
         <div>{{ '最大人数: ' + team.maxNum }}</div>
-        <div v-if="team.expireTime">{{ '过期时间: ' + formatTime(team.expireTime) }}</div>
-        <div v-if="team.createTime">{{ '创建时间: ' + formatTime(team.createTime) }}</div>
+        <div v-if="team.expireTime">{{ '过期时间: ' + team.expireTime }}</div>
+        <div v-if="team.createTime">{{ '创建时间: ' + team.createTime }}</div>
       </template>
 
       <template #footer>
@@ -28,7 +28,7 @@
           type="success"
           size="small"
           plain
-          @click="handleUpdateClick(team)"
+          @click="handleUpdateClick(team.id)"
         >
           更新队伍
         </van-button>
@@ -57,8 +57,8 @@
 <script lang="ts" setup>
 import { joinTeamApi } from '@/apis/team'
 import { TeamStatus } from '@/constants/team'
+import router from '@/router'
 import { useUserStore } from '@/stores/user'
-import dayjs from 'dayjs'
 import { showFailToast, showSuccessToast } from 'vant'
 import { defineProps, ref } from 'vue'
 import momo from '../assets/OIP-C.jpg'
@@ -118,7 +118,6 @@ const confirmJoin = async () => {
  */
 const doJoinTeam = async (teamId: number, password?: string) => {
   const res = await joinTeamApi({ teamId, password })
-  console.log(res)
   if (res.data.code === 0 && res.data.data) {
     showSuccessToast('加入成功')
   } else {
@@ -129,15 +128,13 @@ const doJoinTeam = async (teamId: number, password?: string) => {
 /**
  * 处理更新队伍点击事件
  */
-const handleUpdateClick = (team: TeamType) => {
-  console.log(team)
-}
-
-/**
- * 格式化时间
- */
-const formatTime = (time: Date) => {
-  return dayjs(time).format('YYYY-MM-DD HH:mm:ss')
+const handleUpdateClick = (id: number) => {
+  router.push({
+    path: '/team/update',
+    query: {
+      id,
+    },
+  })
 }
 </script>
 

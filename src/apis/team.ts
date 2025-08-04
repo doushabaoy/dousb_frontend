@@ -13,6 +13,19 @@ export function addTeamApi(data: any) {
 }
 
 /**
+ * 查询单个队伍
+ */
+export function getTeamByIdApi(id: number) {
+  return request({
+    url: '/team/get',
+    method: 'get',
+    params: {
+      id,
+    },
+  })
+}
+
+/**
  * 获取队伍列表
  * @param data
  */
@@ -42,12 +55,13 @@ export function joinTeamApi(data: { teamId: number; password?: string }) {
  * 更新队伍
  */
 export function updateTeamApi(data: {
-  teamId: number
-  teamName: string
-  teamDescription: string
-  teamMaxNum: number
-  teamExpireTime: string
-  teamPassword?: string
+  id: number
+  name?: string
+  description?: string
+  expireTime?: string
+  userId?: number
+  status?: number
+  password?: string
 }) {
   return request({
     url: '/team/update',
