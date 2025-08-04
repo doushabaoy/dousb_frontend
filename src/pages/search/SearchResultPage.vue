@@ -24,10 +24,10 @@
 </template>
 
 <script lang="ts" setup>
+import { searchUsersByTagsApi } from '@/apis/user' // 引入抽离的 API 函数，路径根据实际情况调整
 import type { UserType } from '@/models/user'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { searchUsersByTagsApi } from '../apis/user' // 引入抽离的 API 函数，路径根据实际情况调整
 const route = useRoute()
 const userList = ref<UserType[]>([])
 const tags = route.query.tag as string[]

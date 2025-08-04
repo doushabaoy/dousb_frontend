@@ -1,0 +1,43 @@
+<template>
+  <div id="teamPage">
+    <form action="/">
+      <van-search v-model="searchText" show-action placeholder="搜索队伍" @search="onSearch" />
+    </form>
+    <TeamCardList :teamList="teamList" />
+    <van-empty v-if="!teamList || teamList.length < 1" description="数据为空" />
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { getJoinTeamListApi } from '@/apis/team'
+import { showFailToast } from 'vant'
+import { onMounted, ref } from 'vue'
+import TeamCardList from '../../components/TeamCardList.vue'
+const teamList = ref([])
+const searchText = ref('')
+
+/**
+ * 获取队伍列表
+ */
+const listTeam = async (val = '') => {
+  const res = await getJoinTeamListApi({ pageNum: 1, searchText: val })
+  if (res.data.code === 0) {
+    teamList.value = res.data.data
+  } else {
+    showFailToast(res.data.data.description)
+  }
+}
+/**
+ * 搜索队伍
+ * @param val 搜索内容
+ */
+const onSearch = (val: any) => {
+  listTeam(val)
+}
+
+onMounted(() => {
+  listTeam()
+})
+</script>
+
+<style lang="scss" scoped></style>

@@ -15,23 +15,45 @@
       </template>
       <template #bottom>
         <div>{{ '最大人数: ' + team.maxNum }}</div>
-        <div v-if="team.expireTime">{{ '过期时间: ' + formatTime(team.expireTime) }}</div>
-        <div v-if="team.createTime">{{ '创建时间: ' + formatTime(team.createTime) }}</div>
+        <div v-if="team.expireTime">{{ '过期时间: ' + team.expireTime }}</div>
+        <div v-if="team.createTime">{{ '创建时间: ' + team.createTime }}</div>
       </template>
 
       <template #footer>
-        <van-button type="primary" size="small" plain @click="handleJoinClick(team)">
-          加入队伍
-        </van-button>
+        <!-- 非创建者且未加入：显示加入按钮 -->
         <van-button
-          v-if="currentUser && team.userId === currentUser.id"
-          type="success"
+          v-if="currentUser && team.userId !== currentUser.id && !isJoined(team.id)"
+          type="primary"
           size="small"
           plain
-          @click="handleUpdateClick(team)"
+          @click="handleJoinClick(team)"
         >
-          更新队伍
+          加入队伍
         </van-button>
+
+        <!-- 非创建者但已加入：显示已加入按钮（禁用） -->
+        <van-button
+          v-else-if="currentUser && team.userId !== currentUser.id && isJoined(team.id)"
+          type="info"
+          size="small"
+          plain
+          disabled
+        >
+          已加入
+        </van-button>
+
+        <!-- 创建者：显示管理按钮组（不显示已加入按钮） -->
+        <div v-if="currentUser && team.userId === currentUser.id">
+          <van-button type="success" size="small" plain @click="handleUpdateClick(team.id)">
+            更新队伍
+          </van-button>
+          <van-button type="warning" size="small" plain @click="handleQuitClick(team.id)">
+            退出队伍
+          </van-button>
+          <van-button type="danger" size="small" plain @click="handleDeleteClick(team.id)">
+            解散队伍
+          </van-button>
+        </div>
       </template>
     </van-card>
     <!-- 密码弹出层 -->
@@ -55,16 +77,17 @@
 </template>
 
 <script lang="ts" setup>
-import { joinTeamApi } from '@/apis/team'
+import { deleteTeamApi, getJoinTeamListApi, joinTeamApi, quitTeamApi } from '@/apis/team'
 import { TeamStatus } from '@/constants/team'
+import router from '@/router'
 import { useUserStore } from '@/stores/user'
-import dayjs from 'dayjs'
 import { showFailToast, showSuccessToast } from 'vant'
-import { defineProps, ref } from 'vue'
+import { computed, defineProps, onMounted, ref } from 'vue'
 import momo from '../assets/OIP-C.jpg'
 import type { TeamType } from '../models/team'
 import type { UserType } from '../models/user'
 
+const teamJoinTeamList = ref<TeamType[]>([])
 const userStore = useUserStore()
 const currentUser: UserType | null = userStore.getCurrentUser()
 
@@ -118,9 +141,12 @@ const confirmJoin = async () => {
  */
 const doJoinTeam = async (teamId: number, password?: string) => {
   const res = await joinTeamApi({ teamId, password })
-  console.log(res)
   if (res.data.code === 0 && res.data.data) {
     showSuccessToast('加入成功')
+    if (currentUser) {
+      // 刷新已加入队伍列表
+      listJoinTeam()
+    }
   } else {
     showFailToast(res.data.description)
   }
@@ -129,16 +155,64 @@ const doJoinTeam = async (teamId: number, password?: string) => {
 /**
  * 处理更新队伍点击事件
  */
-const handleUpdateClick = (team: TeamType) => {
-  console.log(team)
+const handleUpdateClick = (id: number) => {
+  router.push({
+    path: '/team/update',
+    query: {
+      id,
+    },
+  })
 }
 
 /**
- * 格式化时间
+ * 处理退出队伍
  */
-const formatTime = (time: Date) => {
-  return dayjs(time).format('YYYY-MM-DD HH:mm:ss')
+const handleQuitClick = async (id: number) => {
+  const res = await quitTeamApi(id)
+  console.log('退出队伍', res)
+  if (res.data.code === 0) {
+    showSuccessToast('退出成功')
+  } else {
+    showFailToast(res.data.description)
+  }
 }
+/**
+ * 处理解散队伍
+ */
+const handleDeleteClick = async (id: number) => {
+  const res = await deleteTeamApi(id)
+  console.log('解散队伍', res)
+  if (res.data.code === 0) {
+    showSuccessToast('解散成功')
+  } else {
+    showFailToast(res.data.description)
+  }
+}
+
+/**
+ * 获取登录用户已加入队伍列表
+ */
+const listJoinTeam = async (val = '') => {
+  const res = await getJoinTeamListApi({ pageNum: 1, searchText: val })
+  if (res.data.code === 0) {
+    teamJoinTeamList.value = res.data.data
+  } else {
+    showFailToast(res.data.data.description)
+  }
+}
+
+/**
+ * 判断当前用户是否已加入指定队伍
+ */
+const joinedTeamIds = computed(() => {
+  return teamJoinTeamList.value.map((team) => team.id)
+})
+const isJoined = (teamId: number) => {
+  return joinedTeamIds.value.includes(teamId)
+}
+onMounted(() => {
+  listJoinTeam()
+})
 </script>
 
 <style lang="scss" scoped>

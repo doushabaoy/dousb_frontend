@@ -61,6 +61,16 @@ export function searchUsersByTagsApi(tags: string[]) {
 }
 
 /**
+ * 根据标签匹配用户
+ */
+export function matchUsersByTagsApi() {
+  return request({
+    url: '/user/match/byTags',
+    method: 'get',
+  })
+}
+
+/**
  * 更新用户信息
  */
 export function updateUserApi(data: any) {

@@ -14,11 +14,11 @@
 </template>
 
 <script lang="ts" setup>
-import router from '@/router'
 import { showFailToast, showSuccessToast } from 'vant'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { updateUserApi } from '../apis/user'
+import { updateUserApi } from '../../apis/user'
+import router from '../../router'
 const route = useRoute()
 const editUser = ref({
   editKey: route.query.editKey,

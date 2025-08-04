@@ -30,10 +30,10 @@
 <script lang="ts" setup>
 import { userLoginApi } from '@/apis/user'
 import type { UserType } from '@/models/user'
-import router from '@/router'
 import { useUserStore } from '@/stores/user'
 import { showFailToast, showSuccessToast } from 'vant'
 import { ref } from 'vue'
+import router from '../../router'
 const userAccount = ref('')
 const userPassword = ref('')
 const userStore = useUserStore()

@@ -49,10 +49,10 @@
 <script lang="ts" setup>
 import { getUserInfoApi, logoutApi } from '@/apis/user'
 import type { UserType } from '@/models/user'
-import router from '@/router'
 import dayjs from 'dayjs'
 import { showFailToast, showLoadingToast, showSuccessToast } from 'vant'
 import { onMounted, ref } from 'vue'
+import router from '../../router'
 const user = ref<UserType>({})
 
 //获取用户信息
