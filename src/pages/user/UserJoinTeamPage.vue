@@ -1,4 +1,5 @@
 <template>
+<<<<<<< HEAD
   <div id="teamPage">
     <form action="/">
       <van-search v-model="searchText" show-action placeholder="搜索队伍" @search="onSearch" />
@@ -39,5 +40,11 @@ onMounted(() => {
   listTeam()
 })
 </script>
+=======
+  <div>加入的队伍</div>
+</template>
+
+<script lang="ts" setup></script>
+>>>>>>> 92c3caea81730e6f29c2a57eae45ad46d4de8764
 
 <style lang="scss" scoped></style>

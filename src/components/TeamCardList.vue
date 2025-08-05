@@ -26,7 +26,11 @@
           type="primary"
           size="small"
           plain
+<<<<<<< HEAD
           @click="handleJoinClick(team)"
+=======
+          @click="handleUpdateClick(team.id)"
+>>>>>>> 92c3caea81730e6f29c2a57eae45ad46d4de8764
         >
           加入队伍
         </van-button>
@@ -162,6 +166,7 @@ const handleUpdateClick = (id: number) => {
       id,
     },
   })
+<<<<<<< HEAD
 }
 
 /**
@@ -175,6 +180,8 @@ const handleQuitClick = async (id: number) => {
   } else {
     showFailToast(res.data.description)
   }
+=======
+>>>>>>> 92c3caea81730e6f29c2a57eae45ad46d4de8764
 }
 /**
  * 处理解散队伍
