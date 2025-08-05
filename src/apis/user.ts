@@ -63,10 +63,13 @@ export function searchUsersByTagsApi(tags: string[]) {
 /**
  * 根据标签匹配用户
  */
-export function matchUsersByTagsApi() {
+export function matchUsersByTagsApi(num: number) {
   return request({
-    url: '/user/match/byTags',
+    url: '/user/match',
     method: 'get',
+    params: {
+      num,
+    },
   })
 }
 

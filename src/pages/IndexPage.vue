@@ -37,12 +37,11 @@ const onChange = async () => {
  * 匹配用户
  */
 const matchUserData = async () => {
-  const res = await matchUsersByTagsApi()
-  console.log(res)
+  const res = await matchUsersByTagsApi(10)
   if (res) {
     res.data.data.forEach((user: any) => {
       if (user.tags) {
-        user.tags = JSON.stringify(user.tags)
+        user.tags = JSON.parse(user.tags)
       }
     })
     userList.value = res.data.data
