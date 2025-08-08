@@ -22,7 +22,10 @@ const searchText = ref('')
 const listTeam = async (val = '') => {
   const res = await getJoinTeamListApi({ pageNum: 1, searchText: val })
   if (res.data.code === 0) {
-    teamList.value = res.data.data
+    teamList.value = res.data.data.map((team) => ({
+      ...team,
+      hasJoin: true,
+    }))
   } else {
     showFailToast(res.data.data.description)
   }

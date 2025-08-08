@@ -12,4 +12,5 @@ export type TeamType = {
   avatarUrl?: string
   createUser?: UserType
   searchText?: string
+  hasJoin: boolean
 }

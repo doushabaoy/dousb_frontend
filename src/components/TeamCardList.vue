@@ -22,72 +22,86 @@
       <template #footer>
         <!-- 非创建者且未加入：显示加入按钮 -->
         <van-button
-          v-if="currentUser && team.userId !== currentUser.id && !isJoined(team.id)"
+          v-if="team.userId !== currentUser?.id && !team.hasJoin"
           type="primary"
           size="small"
-          plain
           @click="handleJoinClick(team)"
         >
           加入队伍
         </van-button>
 
-        <!-- 非创建者但已加入：显示已加入按钮（禁用） -->
+        <!-- 2. 非创建者且已加入：显示退出队伍按钮（核心修改） -->
         <van-button
-          v-else-if="currentUser && team.userId !== currentUser.id && isJoined(team.id)"
-          type="info"
+          v-else-if="currentUser?.id !== team.userId && team.hasJoin"
+          type="warning"
           size="small"
-          plain
-          disabled
+          @click="handleQuitClick(team.id)"
         >
-          已加入
+          退出队伍
         </van-button>
 
         <!-- 创建者：显示管理按钮组（不显示已加入按钮） -->
-        <div v-if="currentUser && team.userId === currentUser.id">
-          <van-button type="success" size="small" plain @click="handleUpdateClick(team.id)">
+        <div v-else>
+          <van-button type="success" size="small" @click="handleUpdateClick(team.id)">
             更新队伍
           </van-button>
-          <van-button type="warning" size="small" plain @click="handleQuitClick(team.id)">
-            退出队伍
-          </van-button>
-          <van-button type="danger" size="small" plain @click="handleDeleteClick(team.id)">
+          <van-button type="danger" size="small" @click="handleDeleteClick(team.id)">
             解散队伍
           </van-button>
         </div>
       </template>
     </van-card>
     <!-- 密码弹出层 -->
-    <van-popup v-model:show="popup.show" :style="{ padding: '20px' }" title="输入队伍密码">
-      <form @submit.prevent="confirmJoin">
-        <van-field
-          v-model="popup.password"
-          type="password"
-          placeholder="请输入队伍密码"
-          clearable
-          required
-          style="margin-bottom: 20px"
-        />
-        <div style="display: flex; gap: 10px">
-          <van-button type="primary" size="small" block native-type="submit">确认加入</van-button>
-          <van-button size="small" block @click="popup.show = false">取消</van-button>
-        </div>
-      </form>
+    <van-popup
+      v-model:show="popup.show"
+      class="password-popup"
+      round
+      closeable
+      :close-on-click-overlay="false"
+      transition="fade"
+    >
+      <div class="popup-content">
+        <h3 class="popup-title">加入加密队伍</h3>
+        <p class="popup-subtitle">该队伍为加密状态，请输入密码验证</p>
+
+        <form @submit.prevent="confirmJoin" class="password-form">
+          <van-field
+            v-model="popup.password"
+            type="password"
+            placeholder="请输入队伍密码"
+            clearable
+            required
+            class="password-field"
+            :rules="[{ required: true, message: '请输入密码' }]"
+          >
+            <template #icon>
+              <van-icon name="arrow" color="#8c8c8c" size="18" />
+            </template>
+          </van-field>
+
+          <div class="button-group">
+            <van-button type="primary" size="small" block native-type="submit">
+              确认加入
+            </van-button>
+            <van-button size="small" block plain @click="popup.show = false"> 取消 </van-button>
+          </div>
+        </form>
+      </div>
     </van-popup>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { deleteTeamApi, getJoinTeamListApi, joinTeamApi, quitTeamApi } from '@/apis/team'
+import { deleteTeamApi, joinTeamApi, quitTeamApi } from '@/apis/team'
 import { TeamStatus } from '@/constants/team'
 import router from '@/router'
 import { useUserStore } from '@/stores/user'
 import { showFailToast, showSuccessToast } from 'vant'
-import { computed, defineProps, onMounted, ref } from 'vue'
+import { defineProps, ref } from 'vue'
 import momo from '../assets/OIP-C.jpg'
 import type { TeamType } from '../models/team'
 import type { UserType } from '../models/user'
 
-const teamJoinTeamList = ref<TeamType[]>([])
 const userStore = useUserStore()
 const currentUser: UserType | null = userStore.getCurrentUser()
 
@@ -143,10 +157,6 @@ const doJoinTeam = async (teamId: number, password?: string) => {
   const res = await joinTeamApi({ teamId, password })
   if (res.data.code === 0 && res.data.data) {
     showSuccessToast('加入成功')
-    if (currentUser) {
-      // 刷新已加入队伍列表
-      listJoinTeam()
-    }
   } else {
     showFailToast(res.data.description)
   }
@@ -169,7 +179,6 @@ const handleUpdateClick = (id: number) => {
  */
 const handleQuitClick = async (id: number) => {
   const res = await quitTeamApi(id)
-  console.log('退出队伍', res)
   if (res.data.code === 0) {
     showSuccessToast('退出成功')
   } else {
@@ -181,43 +190,62 @@ const handleQuitClick = async (id: number) => {
  */
 const handleDeleteClick = async (id: number) => {
   const res = await deleteTeamApi(id)
-  console.log('解散队伍', res)
   if (res.data.code === 0) {
     showSuccessToast('解散成功')
   } else {
     showFailToast(res.data.description)
   }
 }
-
-/**
- * 获取登录用户已加入队伍列表
- */
-const listJoinTeam = async (val = '') => {
-  const res = await getJoinTeamListApi({ pageNum: 1, searchText: val })
-  if (res.data.code === 0) {
-    teamJoinTeamList.value = res.data.data
-  } else {
-    showFailToast(res.data.data.description)
-  }
-}
-
-/**
- * 判断当前用户是否已加入指定队伍
- */
-const joinedTeamIds = computed(() => {
-  return teamJoinTeamList.value.map((team) => team.id)
-})
-const isJoined = (teamId: number) => {
-  return joinedTeamIds.value.includes(teamId)
-}
-onMounted(() => {
-  listJoinTeam()
-})
 </script>
 
 <style lang="scss" scoped>
 #teamList :deep(.van-image__img) {
   object-fit: unset;
   height: 120px;
+}
+.password-popup {
+  width: 90%;
+  max-width: 260px;
+  padding: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+  .popup-content {
+    padding: 24px 20px;
+  }
+
+  .popup-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 8px 0;
+    text-align: center;
+  }
+
+  .popup-subtitle {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    margin: 0 0 24px 0;
+    line-height: 1.5;
+  }
+
+  .password-form {
+    width: 100%;
+  }
+
+  .password-field {
+    margin-bottom: 20px;
+    --van-field-input-height: 50px;
+    --van-field-font-size: 15px;
+
+    &:focus-within {
+      --van-field-active-border-color: var(--van-primary-color);
+    }
+  }
+
+  .button-group {
+    display: flex;
+    gap: 12px;
+  }
 }
 </style>

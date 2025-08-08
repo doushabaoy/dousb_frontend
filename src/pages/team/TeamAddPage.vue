@@ -76,12 +76,12 @@
       </div>
     </van-form>
   </div>
-  {{ addTeamData }}
 </template>
 
 <script lang="ts" setup>
 import { addTeamApi } from '@/apis/team'
 import router from '@/router'
+import dayjs from 'dayjs'
 import { showFailToast, showSuccessToast } from 'vant'
 import { ref } from 'vue'
 const initFormData = {
@@ -98,7 +98,7 @@ const showPicker = ref(false)
 const pickerValue = ref([])
 const minDate = ref(new Date())
 const onConfirm = ({ selectedValues }) => {
-  addTeamData.value.expireTime = selectedValues.join('-')
+  addTeamData.value.expireTime = formatTime(selectedValues)
   pickerValue.value = selectedValues
   showPicker.value = false
 }
@@ -117,6 +117,13 @@ const onSubmit = async () => {
   } else {
     showFailToast('创建失败')
   }
+}
+
+/**
+ * 格式化时间
+ */
+const formatTime = (time: Date) => {
+  return dayjs(time).format('YYYY-MM-DD HH:mm:ss')
 }
 </script>
 

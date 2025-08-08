@@ -47,24 +47,23 @@
 </template>
 
 <script lang="ts" setup>
-import { getUserInfoApi, logoutApi } from '@/apis/user'
+import { logoutApi } from '@/apis/user'
 import type { UserType } from '@/models/user'
+import { useUserStore } from '@/stores/user'
 import dayjs from 'dayjs'
-import { showFailToast, showLoadingToast, showSuccessToast } from 'vant'
+import { showFailToast, showSuccessToast } from 'vant'
 import { onMounted, ref } from 'vue'
 import router from '../../router'
 const user = ref<UserType>({})
-
-//获取用户信息
-const userInfo = async () => {
-  const res = await getUserInfoApi()
-  if (res.data.code === 0 && res.data.data) {
-    user.value = res.data.data
-  } else {
-    showLoadingToast('请先登录')
-    router.push('/user/login')
+const userStore = useUserStore()
+const currentUser: UserType | null = userStore.getCurrentUser()
+//获取用户信息 从localStorage中获取
+const getCurrentUser = () => {
+  if (currentUser) {
+    user.value = currentUser
   }
 }
+
 //退出登录
 const dologot = async () => {
   const res = await logoutApi()
@@ -94,7 +93,7 @@ const formatTime = (time: Date) => {
   return dayjs(time).format('YYYY-MM-DD HH:mm:ss')
 }
 onMounted(() => {
-  userInfo()
+  getCurrentUser()
 })
 </script>
 

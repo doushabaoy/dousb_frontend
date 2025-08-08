@@ -13,25 +13,21 @@
 <script lang="ts" setup>
 import { getUserInfoApi } from '@/apis/user'
 import type { UserType } from '@/models/user'
-import router from '@/router'
 import { useUserStore } from '@/stores/user'
-import { showLoadingToast } from 'vant'
 import { onMounted, ref } from 'vue'
 const userStore = useUserStore()
 const currentUser: UserType | null = userStore.getCurrentUser()
 const user = ref<UserType>({})
 //获取用户信息
-const userInfo = async () => {
+const getCurrentUser = async () => {
   const res = await getUserInfoApi()
   if (res.data.code === 0 && res.data.data) {
     user.value = res.data.data
-  } else {
-    showLoadingToast('请先登录')
-    router.push('/user/login')
+    userStore.setCurrentUser(res.data.data)
   }
 }
 onMounted(() => {
-  userInfo()
+  getCurrentUser()
 })
 </script>
 

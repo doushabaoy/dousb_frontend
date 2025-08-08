@@ -1,6 +1,6 @@
 <template>
   <van-nav-bar
-    title="标题"
+    :title="route.meta.title"
     right-text="按钮"
     left-arrow
     @click-left="onClickLeft"
@@ -14,7 +14,7 @@
   <div class="content">
     <router-view />
   </div>
-  <van-tabbar @change="onChange" route>
+  <van-tabbar route>
     <van-tabbar-item icon="home-o" replace to="/">主页</van-tabbar-item>
     <van-tabbar-item icon="search" replace to="/team">队伍</van-tabbar-item>
     <van-tabbar-item icon="friends-o" replace to="/user">个人</van-tabbar-item>
@@ -23,12 +23,12 @@
 
 <script lang="ts" setup>
 import router from '@/router'
-import { showToast } from 'vant'
+import { useRoute } from 'vue-router'
+const route = useRoute()
 const onClickLeft = () => history.back()
 const onClickRight = () => {
   router.push('/search')
 }
-const onChange = (index: string) => showToast(`标签 ${index}`)
 </script>
 
 <style lang="scss" scoped>

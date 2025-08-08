@@ -29,13 +29,14 @@ export function getTeamByIdApi(id: number) {
  * 获取队伍列表
  * @param data
  */
-export function getTeamListApi(data: { pageNum: number; searchText: string }) {
+export function getTeamListApi(data: { pageNum: number; searchText: string; status: number }) {
   return request({
     url: '/team/list',
     method: 'get',
     params: {
       pageNum: data.pageNum,
       searchText: data.searchText,
+      status: data.status,
     },
   })
 }
