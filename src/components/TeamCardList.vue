@@ -14,7 +14,14 @@
         </van-tag>
       </template>
       <template #bottom>
-        <div>{{ '最大人数: ' + team.maxNum }}</div>
+        <div>{{ `队伍人数:${team.hasJoinNum} / ${team.maxNum}` }}</div>
+        <div style="margin-top: 10px; margin-bottom: 10px">
+          <van-progress
+            :percentage="(team.maxNum > 0 ? (team.hasJoinNum / team.maxNum) * 100 : 0).toFixed(0)"
+            stroke-width="7"
+            :show-pivot="false"
+          />
+        </div>
         <div v-if="team.expireTime">{{ '过期时间: ' + team.expireTime }}</div>
         <div v-if="team.createTime">{{ '创建时间: ' + team.createTime }}</div>
       </template>

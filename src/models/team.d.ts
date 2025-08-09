@@ -13,4 +13,5 @@ export type TeamType = {
   createUser?: UserType
   searchText?: string
   hasJoin: boolean
+  hasJoinNum: number
 }
